@@ -1,26 +1,41 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, LogOut, Loader2, Shield, Mail } from 'lucide-react'
+import { Plus, Pencil, Trash2, LogOut, Loader2, Shield, Mail, Upload, X, ImagePlus } from 'lucide-react'
+
+function emptyForm() {
+  return {
+    title: '',
+    shortDescription: '',
+    description: '',
+    category: '',
+    tech: '',
+    tags: '',
+    year: String(new Date().getFullYear()),
+    image: '',
+    gallery: [],
+    liveUrl: '',
+    featured: false
+  }
+}
 
 export default function AdminPage() {
   const [token, setToken] = useState(null)
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [projects, setProjects] = useState([])
   const [messages, setMessages] = useState([])
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm())
-
-  function emptyForm() {
-    return { title: '', shortDescription: '', description: '', category: '', tech: '', image: '', liveUrl: '', featured: false }
-  }
+  const mainFileRef = useRef(null)
+  const galleryFileRef = useRef(null)
 
   useEffect(() => {
     const t = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null
@@ -67,7 +82,6 @@ export default function AdminPage() {
       ...opts,
       headers: {
         ...(opts.headers || {}),
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
       }
     })
@@ -76,6 +90,13 @@ export default function AdminPage() {
       throw new Error('Session expired')
     }
     return res
+  }
+
+  async function authedJson(url, opts = {}) {
+    return authed(url, {
+      ...opts,
+      headers: { ...(opts.headers || {}), 'Content-Type': 'application/json' }
+    })
   }
 
   async function loadProjects() {
@@ -92,6 +113,55 @@ export default function AdminPage() {
     } catch (e) { /* ignore */ }
   }
 
+  async function uploadFile(file) {
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await authed('/api/upload', { method: 'POST', body: fd })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Upload failed')
+    return data
+  }
+
+  async function handleMainFile(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    try {
+      const result = await uploadFile(file)
+      setForm(f => ({ ...f, image: result.url }))
+      toast.success('Image uploaded')
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setUploading(false)
+      if (mainFileRef.current) mainFileRef.current.value = ''
+    }
+  }
+
+  async function handleGalleryFiles(e) {
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
+    setUploading(true)
+    try {
+      const uploaded = []
+      for (const file of files) {
+        const r = await uploadFile(file)
+        uploaded.push({ id: r.id, url: r.url })
+      }
+      setForm(f => ({ ...f, gallery: [...(f.gallery || []), ...uploaded] }))
+      toast.success(`${uploaded.length} image(s) added to gallery`)
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setUploading(false)
+      if (galleryFileRef.current) galleryFileRef.current.value = ''
+    }
+  }
+
+  function removeGalleryItem(idx) {
+    setForm(f => ({ ...f, gallery: f.gallery.filter((_, i) => i !== idx) }))
+  }
+
   function startEdit(p) {
     setEditing(p.id)
     setForm({
@@ -100,7 +170,10 @@ export default function AdminPage() {
       description: p.description || '',
       category: p.category || '',
       tech: (p.tech || []).join(', '),
+      tags: (p.tags || []).join(', '),
+      year: p.year || '',
       image: p.image || '',
+      gallery: Array.isArray(p.gallery) ? p.gallery : [],
       liveUrl: p.liveUrl || '',
       featured: !!p.featured
     })
@@ -115,18 +188,19 @@ export default function AdminPage() {
   async function saveProject(e) {
     e.preventDefault()
     if (!form.title || !form.description || !form.image) {
-      toast.error('Title, description and image are required')
+      toast.error('Title, description and main image are required')
       return
     }
     setLoading(true)
     const body = {
       ...form,
-      tech: form.tech.split(',').map(t => t.trim()).filter(Boolean)
+      tech: form.tech.split(',').map(t => t.trim()).filter(Boolean),
+      tags: form.tags.split(',').map(t => t.trim()).filter(Boolean)
     }
     try {
       const url = editing ? `/api/projects/${editing}` : '/api/projects'
       const method = editing ? 'PUT' : 'POST'
-      const res = await authed(url, { method, body: JSON.stringify(body) })
+      const res = await authedJson(url, { method, body: JSON.stringify(body) })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed')
       toast.success(editing ? 'Project updated' : 'Project created')
@@ -207,19 +281,85 @@ export default function AdminPage() {
               <h2 className="text-xl font-bold flex items-center gap-2">
                 {editing ? <><Pencil className="w-4 h-4" /> Edit project</> : <><Plus className="w-4 h-4" /> New project</>}
               </h2>
+
               <Input placeholder="Title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="bg-slate-950 border-slate-700" />
-              <Input placeholder="Category (e.g. Chatbot)" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="bg-slate-950 border-slate-700" />
+
+              <div className="grid grid-cols-2 gap-3">
+                <Input placeholder="Category (e.g. Chatbot)" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="bg-slate-950 border-slate-700" />
+                <Input placeholder="Year (e.g. 2025)" value={form.year} onChange={e => setForm({ ...form, year: e.target.value })} className="bg-slate-950 border-slate-700" />
+              </div>
+
               <Input placeholder="Short description (1-liner)" value={form.shortDescription} onChange={e => setForm({ ...form, shortDescription: e.target.value })} className="bg-slate-950 border-slate-700" />
               <Textarea placeholder="Full description" rows={5} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="bg-slate-950 border-slate-700" />
-              <Input placeholder="Tech stack (comma separated)" value={form.tech} onChange={e => setForm({ ...form, tech: e.target.value })} className="bg-slate-950 border-slate-700" />
-              <Input placeholder="Image URL" value={form.image} onChange={e => setForm({ ...form, image: e.target.value })} className="bg-slate-950 border-slate-700" />
+              <Input placeholder="Tech stack (comma separated, e.g. React, Node.js)" value={form.tech} onChange={e => setForm({ ...form, tech: e.target.value })} className="bg-slate-950 border-slate-700" />
+              <Input placeholder="Tags (comma separated, e.g. ai, growth, automation)" value={form.tags} onChange={e => setForm({ ...form, tags: e.target.value })} className="bg-slate-950 border-slate-700" />
+
+              {/* Main image */}
+              <div className="space-y-2">
+                <label className="text-sm text-slate-300 font-medium">Main image (cover)</label>
+                <Input
+                  placeholder="Paste image URL  OR  use upload below"
+                  value={form.image}
+                  onChange={e => setForm({ ...form, image: e.target.value })}
+                  className="bg-slate-950 border-slate-700"
+                />
+                <div className="flex items-center gap-3">
+                  <input ref={mainFileRef} type="file" accept="image/*" onChange={handleMainFile} className="hidden" />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => mainFileRef.current?.click()}
+                    disabled={uploading}
+                    className="border-slate-700 bg-slate-900/40 hover:bg-slate-800 text-slate-200"
+                  >
+                    {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
+                    Upload image
+                  </Button>
+                  {form.image && (
+                    <img src={form.image} alt="preview" className="w-12 h-12 rounded object-cover border border-slate-700" />
+                  )}
+                </div>
+              </div>
+
+              {/* Gallery */}
+              <div className="space-y-2">
+                <label className="text-sm text-slate-300 font-medium">Gallery (additional screenshots)</label>
+                <div className="flex flex-wrap gap-2 min-h-[40px]">
+                  {(form.gallery || []).map((g, i) => (
+                    <div key={i} className="relative group">
+                      <img src={g.url} alt={`gallery ${i}`} className="w-16 h-16 rounded object-cover border border-slate-700" />
+                      <button
+                        type="button"
+                        onClick={() => removeGalleryItem(i)}
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <input ref={galleryFileRef} type="file" accept="image/*" multiple onChange={handleGalleryFiles} className="hidden" />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => galleryFileRef.current?.click()}
+                  disabled={uploading}
+                  className="border-slate-700 bg-slate-900/40 hover:bg-slate-800 text-slate-200"
+                >
+                  {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImagePlus className="w-4 h-4 mr-2" />}
+                  Add gallery images
+                </Button>
+              </div>
+
               <Input placeholder="Live URL (optional)" value={form.liveUrl} onChange={e => setForm({ ...form, liveUrl: e.target.value })} className="bg-slate-950 border-slate-700" />
+
               <label className="flex items-center gap-2 text-sm text-slate-300">
                 <input type="checkbox" checked={form.featured} onChange={e => setForm({ ...form, featured: e.target.checked })} />
                 Featured on homepage
               </label>
+
               <div className="flex gap-2">
-                <Button type="submit" disabled={loading} className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 flex-1">
+                <Button type="submit" disabled={loading || uploading} className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 flex-1">
                   {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                   {editing ? 'Update project' : 'Create project'}
                 </Button>
@@ -240,6 +380,15 @@ export default function AdminPage() {
                         <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 shrink-0">{p.category}</span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1 line-clamp-2">{p.shortDescription || p.description}</p>
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {p.year && <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{p.year}</span>}
+                        {(p.tags || []).slice(0, 3).map(t => (
+                          <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/40 text-emerald-300">{t}</span>
+                        ))}
+                        {Array.isArray(p.gallery) && p.gallery.length > 0 && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-900/40 text-sky-300">{p.gallery.length} gallery</span>
+                        )}
+                      </div>
                       <div className="flex gap-2 mt-3">
                         <Button size="sm" variant="outline" onClick={() => startEdit(p)} className="h-7 border-slate-700 bg-slate-900/40 hover:bg-slate-800">
                           <Pencil className="w-3 h-3 mr-1" /> Edit

@@ -50,11 +50,27 @@ export default async function ProjectDetail({ params }) {
         </Link>
 
         <Reveal className="mt-6">
-          <div className="inline-block px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">
-            {project.category}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <div className="inline-block px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+              {project.category}
+            </div>
+            {project.year && (
+              <div className="inline-block px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium">
+                {project.year}
+              </div>
+            )}
           </div>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight">{project.title}</h1>
           <p className="mt-5 text-lg text-slate-400 max-w-3xl">{project.shortDescription}</p>
+          {Array.isArray(project.tags) && project.tags.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {project.tags.map(t => (
+                <span key={t} className="text-xs px-2.5 py-1 rounded-full bg-emerald-900/30 border border-emerald-700/40 text-emerald-300">
+                  #{t}
+                </span>
+              ))}
+            </div>
+          )}
         </Reveal>
 
         <Reveal className="mt-10">
@@ -62,6 +78,25 @@ export default async function ProjectDetail({ params }) {
             <img src={project.image} alt={project.title} className="w-full h-[460px] object-cover" />
           </div>
         </Reveal>
+
+        {Array.isArray(project.gallery) && project.gallery.length > 0 && (
+          <Reveal className="mt-8">
+            <h2 className="text-xl font-bold mb-4">Gallery</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {project.gallery.map((g, i) => (
+                <a key={i} href={g.url} target="_blank" rel="noopener noreferrer" className="block group">
+                  <div className="relative rounded-xl overflow-hidden border border-slate-800 aspect-video">
+                    <img
+                      src={g.url}
+                      alt={`${project.title} screenshot ${i + 1}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        )}
 
         <Reveal className="mt-10 grid md:grid-cols-3 gap-10">
           <div className="md:col-span-2">

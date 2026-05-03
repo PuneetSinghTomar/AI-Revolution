@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
 import { NextResponse } from 'next/server'
 import { connectToMongo, seedIfEmpty } from '@/lib/db'
+import { putObject, getObject, mimeFromExt } from '@/lib/storage'
 
 function cors(res) {
   res.headers.set('Access-Control-Allow-Origin', process.env.CORS_ORIGINS || '*')
@@ -63,7 +64,10 @@ async function handleRoute(request, { params }) {
         description: body.description,
         category: body.category || 'General',
         tech: Array.isArray(body.tech) ? body.tech : [],
+        tags: Array.isArray(body.tags) ? body.tags : [],
+        year: body.year || '',
         image: body.image,
+        gallery: Array.isArray(body.gallery) ? body.gallery : [],
         liveUrl: body.liveUrl || '',
         featured: !!body.featured,
         createdAt: now,
@@ -91,7 +95,10 @@ async function handleRoute(request, { params }) {
           ...(body.description !== undefined ? { description: body.description } : {}),
           ...(body.category !== undefined ? { category: body.category } : {}),
           ...(body.tech !== undefined ? { tech: Array.isArray(body.tech) ? body.tech : [] } : {}),
+          ...(body.tags !== undefined ? { tags: Array.isArray(body.tags) ? body.tags : [] } : {}),
+          ...(body.year !== undefined ? { year: body.year } : {}),
           ...(body.image !== undefined ? { image: body.image } : {}),
+          ...(body.gallery !== undefined ? { gallery: Array.isArray(body.gallery) ? body.gallery : [] } : {}),
           ...(body.liveUrl !== undefined ? { liveUrl: body.liveUrl } : {}),
           ...(body.featured !== undefined ? { featured: !!body.featured } : {}),
           updatedAt: new Date()
@@ -145,6 +152,62 @@ async function handleRoute(request, { params }) {
       if (unauth) return cors(unauth)
       const docs = await db.collection('messages').find({}).sort({ createdAt: -1 }).limit(500).toArray()
       return cors(NextResponse.json(docs.map(clean)))
+    }
+
+    // ------ FILE UPLOAD (admin) ------
+    if (route === '/upload' && method === 'POST') {
+      const unauth = requireAdmin(request)
+      if (unauth) return cors(unauth)
+      const formData = await request.formData()
+      const file = formData.get('file')
+      if (!file || typeof file === 'string') {
+        return cors(NextResponse.json({ error: 'file required' }, { status: 400 }))
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        return cors(NextResponse.json({ error: 'file too large (max 10MB)' }, { status: 400 }))
+      }
+      const ct = file.type || ''
+      if (!ct.startsWith('image/')) {
+        return cors(NextResponse.json({ error: 'only images allowed' }, { status: 400 }))
+      }
+      const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop().toLowerCase() : 'bin'
+      const id = uuidv4()
+      const prefix = process.env.APP_STORAGE_PREFIX || 'app'
+      const storagePath = `${prefix}/uploads/${id}.${ext}`
+      const ab = await file.arrayBuffer()
+      const buf = Buffer.from(ab)
+      const result = await putObject(storagePath, buf, ct || mimeFromExt(ext))
+      await db.collection('files').insertOne({
+        id,
+        storage_path: result.path || storagePath,
+        original_filename: file.name || `${id}.${ext}`,
+        content_type: ct || mimeFromExt(ext),
+        size: result.size || buf.length,
+        is_deleted: false,
+        created_at: new Date()
+      })
+      const url = `/api/files/${id}.${ext}`
+      return cors(NextResponse.json({ id, url, size: buf.length, content_type: ct }))
+    }
+
+    // ------ FILE SERVE (public) ------
+    const fileMatch = route.match(/^\/files\/([^/]+)$/)
+    if (fileMatch && method === 'GET') {
+      const filename = fileMatch[1]
+      const id = filename.includes('.') ? filename.slice(0, filename.lastIndexOf('.')) : filename
+      const record = await db.collection('files').findOne({ id, is_deleted: false })
+      if (!record) {
+        return cors(NextResponse.json({ error: 'Not found' }, { status: 404 }))
+      }
+      const { buffer, contentType } = await getObject(record.storage_path)
+      return new NextResponse(buffer, {
+        status: 200,
+        headers: {
+          'Content-Type': record.content_type || contentType,
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'Access-Control-Allow-Origin': '*'
+        }
+      })
     }
 
     return cors(NextResponse.json({ error: `Route ${route} not found` }, { status: 404 }))
