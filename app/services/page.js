@@ -8,7 +8,7 @@ import {
 
 export const metadata = {
   title: 'AI Services — Virtual Assistants, Chatbots, Automation',
-  description: 'Nova AI services: AI chatbots, voice assistants, workflow automation, custom LLM applications, AI analytics and virtual agents.',
+  description: 'GrowMind AI services: AI chatbots, voice assistants, workflow automation, custom LLM applications, AI analytics and virtual agents.',
   alternates: { canonical: '/services' }
 }
 
@@ -55,7 +55,7 @@ export default function ServicesPage() {
   return (
     <div className="pt-32 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <Reveal>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-medium mb-4">Services</div>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-medium mb-4">Services</div>
         <h1 className="text-5xl md:text-6xl font-bold tracking-tight max-w-4xl">
           Full-stack <span className="text-gradient">AI Assistant</span> services.
         </h1>
@@ -68,19 +68,19 @@ export default function ServicesPage() {
         {services.map((s, i) => {
           const Icon = s.icon
           return (
-            <article key={i} className="p-8 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-sky-500/40 transition">
+            <article key={i} className="p-8 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-emerald-500/40 transition">
               <div className="flex items-start gap-5">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-sky-500/20 to-violet-500/20 border border-sky-500/30 flex items-center justify-center shrink-0">
-                  <Icon className="w-6 h-6 text-sky-400" />
+                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <Icon className="w-6 h-6 text-emerald-400" />
                 </div>
                 <div className="flex-1">
                   <h2 className="text-2xl font-bold text-white">{s.title}</h2>
-                  <p className="text-sky-400 text-sm mt-1">{s.tagline}</p>
+                  <p className="text-emerald-400 text-sm mt-1">{s.tagline}</p>
                   <p className="mt-3 text-slate-400">{s.desc}</p>
                   <ul className="mt-5 grid grid-cols-2 gap-2">
                     {s.bullets.map(b => (
                       <li key={b} className="flex items-center gap-2 text-sm text-slate-300">
-                        <CheckCircle2 className="w-4 h-4 text-sky-400" /> {b}
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" /> {b}
                       </li>
                     ))}
                   </ul>
@@ -95,7 +95,7 @@ export default function ServicesPage() {
         <h2 className="text-3xl font-bold">Not sure where to start?</h2>
         <p className="mt-3 text-slate-400">Book a free 30-min scoping call and we&apos;ll map it out with you.</p>
         <Link href="/contact" className="inline-block mt-6">
-          <Button size="lg" className="bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0 h-12 px-6">
+          <Button size="lg" className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 h-12 px-6">
             Get in touch <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </Link>

@@ -38,13 +38,17 @@ export default function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group" onClick={() => setOpen(false)}>
             <div className="relative">
-              <div className="absolute inset-0 bg-sky-500 blur-lg opacity-60 group-hover:opacity-100 transition-opacity" />
-              <div className="relative w-9 h-9 rounded-lg bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-white" />
+              <div className="absolute inset-0 bg-emerald-500 blur-lg opacity-50 group-hover:opacity-80 transition-opacity" />
+              <div className="relative w-10 h-10 rounded-lg bg-[#f5f0e2] flex items-center justify-center overflow-hidden border border-slate-700">
+                <img
+                  src="https://customer-assets.emergentagent.com/job_ai-gigs-marketplace/artifacts/h8rkypuf_image.png"
+                  alt="GrowMind AI logo"
+                  className="w-9 h-9 object-contain"
+                />
               </div>
             </div>
             <span className="text-lg font-bold tracking-tight">
-              Nova<span className="text-sky-400">AI</span>
+              Grow<span className="text-emerald-400">Mind</span> <span className="text-sky-400">AI</span>
             </span>
           </Link>
 
@@ -64,8 +68,8 @@ export default function Navbar() {
               </Link>
             ))}
             <Link href="/contact" className="ml-3">
-              <Button size="sm" className="bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-600 hover:to-violet-600 text-white border-0">
-                Hire Nova AI
+              <Button size="sm" className="bg-gradient-to-r from-emerald-500 to-sky-600 hover:from-sky-600 hover:to-violet-600 text-white border-0">
+                Hire GrowMind AI
               </Button>
             </Link>
           </div>
@@ -95,8 +99,8 @@ export default function Navbar() {
               </Link>
             ))}
             <Link href="/contact" onClick={() => setOpen(false)} className="block px-4 mt-2">
-              <Button size="sm" className="w-full bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0">
-                Hire Nova AI
+              <Button size="sm" className="w-full bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0">
+                Hire GrowMind AI
               </Button>
             </Link>
           </div>

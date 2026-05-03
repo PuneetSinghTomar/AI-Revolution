@@ -39,7 +39,7 @@ async function handleRoute(request, { params }) {
 
     // Health
     if ((route === '/' || route === '/root') && method === 'GET') {
-      return cors(NextResponse.json({ message: 'Nova AI API is alive', ok: true }))
+      return cors(NextResponse.json({ message: 'GrowMind AI API is alive', ok: true }))
     }
 
     // ------ PROJECTS ------

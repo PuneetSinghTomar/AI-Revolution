@@ -6,7 +6,7 @@ import { getProjects } from '@/lib/db'
 export const metadata = {
   title: 'Projects — Virtual AI Assistant Portfolio',
   description:
-    'Browse Nova AI’s portfolio of Virtual AI Assistant projects — chatbots, voice agents, automation, analytics AI and more.',
+    'Browse GrowMind AI’s portfolio of Virtual AI Assistant projects — chatbots, voice agents, automation, analytics AI and more.',
   alternates: { canonical: '/projects' }
 }
 
@@ -19,7 +19,7 @@ export default async function ProjectsPage() {
   return (
     <div className="pt-32 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <Reveal>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-medium mb-4">Portfolio</div>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">Portfolio</div>
         <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
           AI <span className="text-gradient">Assistant</span> Projects
         </h1>
@@ -37,16 +37,16 @@ export default async function ProjectsPage() {
       <Reveal stagger={0.08} className="mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map(p => (
           <Link key={p.id} href={`/projects/${p.id}`} className="group">
-            <Card className="overflow-hidden bg-slate-900/50 border-slate-800 hover:border-sky-500/50 transition-all duration-300 h-full">
+            <Card className="overflow-hidden bg-slate-900/50 border-slate-800 hover:border-emerald-500/50 transition-all duration-300 h-full">
               <div className="relative h-56 overflow-hidden">
                 <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
-                <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/80 backdrop-blur border border-slate-700 text-xs text-sky-300">
+                <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-900/80 backdrop-blur border border-slate-700 text-xs text-emerald-300">
                   {p.category}
                 </div>
               </div>
               <div className="p-5">
-                <h2 className="text-lg font-semibold text-white group-hover:text-sky-400 transition-colors">{p.title}</h2>
+                <h2 className="text-lg font-semibold text-white group-hover:text-emerald-400 transition-colors">{p.title}</h2>
                 <p className="text-sm text-slate-400 mt-2 line-clamp-2">{p.shortDescription || p.description}</p>
                 <div className="flex flex-wrap gap-1.5 mt-3">
                   {(p.tech || []).slice(0, 4).map(t => (

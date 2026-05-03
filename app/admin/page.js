@@ -156,7 +156,7 @@ export default function AdminPage() {
     return (
       <div className="pt-32 pb-24 max-w-md mx-auto px-4">
         <div className="text-center mb-8">
-          <div className="inline-flex w-14 h-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-violet-500 mb-4">
+          <div className="inline-flex w-14 h-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-600 mb-4">
             <Shield className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-3xl font-bold">Admin Login</h1>
@@ -174,7 +174,7 @@ export default function AdminPage() {
               autoFocus
             />
           </div>
-          <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0">
+          <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0">
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Sign in
           </Button>
@@ -219,7 +219,7 @@ export default function AdminPage() {
                 Featured on homepage
               </label>
               <div className="flex gap-2">
-                <Button type="submit" disabled={loading} className="bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0 flex-1">
+                <Button type="submit" disabled={loading} className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 flex-1">
                   {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                   {editing ? 'Update project' : 'Create project'}
                 </Button>
@@ -237,7 +237,7 @@ export default function AdminPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-semibold text-white truncate">{p.title}</h3>
-                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-800 text-sky-300 shrink-0">{p.category}</span>
+                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-300 shrink-0">{p.category}</span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1 line-clamp-2">{p.shortDescription || p.description}</p>
                       <div className="flex gap-2 mt-3">
@@ -269,7 +269,7 @@ export default function AdminPage() {
                 <div className="flex justify-between items-start gap-4">
                   <div>
                     <h4 className="font-semibold text-white">{m.name} <span className="text-slate-500 text-sm font-normal">&middot; {m.email}</span></h4>
-                    {m.subject && <p className="text-sm text-sky-400 mt-1">{m.subject}</p>}
+                    {m.subject && <p className="text-sm text-emerald-400 mt-1">{m.subject}</p>}
                     <p className="mt-2 text-slate-300 whitespace-pre-line">{m.message}</p>
                   </div>
                   <span className="text-xs text-slate-500 shrink-0">{new Date(m.createdAt).toLocaleString()}</span>

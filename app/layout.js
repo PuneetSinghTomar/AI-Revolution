@@ -9,40 +9,41 @@ const inter = Inter({ subsets: ['latin'], display: 'swap' })
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
   title: {
-    default: 'Nova AI — Virtual AI Assistant Projects & Services',
-    template: '%s | Nova AI'
+    default: 'GrowMind AI — AI-Powered Business Growth Partner',
+    template: '%s | GrowMind AI'
   },
   description:
-    'Nova AI builds intelligent Virtual AI Assistants, chatbots, workflow automations and AI-powered tools. Explore our portfolio of AI projects, services and hire us to build yours.',
+    'GrowMind AI builds Virtual AI Assistants, chatbots and intelligent automations that think, strategize and grow your business. Smart growth, simplified.',
   keywords: [
+    'GrowMind AI',
     'Virtual AI Assistant',
-    'AI Assistant Projects',
+    'AI Business Growth',
     'AI Chatbot',
     'AI Automation',
+    'AI Strategy',
     'Custom AI Development',
-    'Machine Learning',
     'Conversational AI',
-    'Voice Assistant',
+    'AI for Business',
     'AI Portfolio'
   ],
-  authors: [{ name: 'Nova AI' }],
-  creator: 'Nova AI',
-  publisher: 'Nova AI',
+  authors: [{ name: 'GrowMind AI' }],
+  creator: 'GrowMind AI',
+  publisher: 'GrowMind AI',
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: '/',
-    siteName: 'Nova AI',
-    title: 'Nova AI — Virtual AI Assistant Projects & Services',
+    siteName: 'GrowMind AI',
+    title: 'GrowMind AI — AI-Powered Business Growth Partner',
     description:
-      'Explore a curated portfolio of Virtual AI Assistant projects. Chatbots, voice agents, automations and more.',
-    images: [{ url: 'https://images.unsplash.com/photo-1601132359864-c974e79890ac', width: 1200, height: 630, alt: 'Nova AI' }]
+      'Smart growth, simplified. Your AI-powered partner that thinks, strategizes and grows your business.',
+    images: [{ url: 'https://customer-assets.emergentagent.com/job_ai-gigs-marketplace/artifacts/h8rkypuf_image.png', width: 1200, height: 630, alt: 'GrowMind AI' }]
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nova AI — Virtual AI Assistant Projects & Services',
-    description: 'Portfolio of Virtual AI Assistants, chatbots and automation.',
-    images: ['https://images.unsplash.com/photo-1601132359864-c974e79890ac']
+    title: 'GrowMind AI — AI-Powered Business Growth Partner',
+    description: 'Smart growth, simplified. AI assistants, chatbots and automations that grow your business.',
+    images: ['https://customer-assets.emergentagent.com/job_ai-gigs-marketplace/artifacts/h8rkypuf_image.png']
   },
   robots: {
     index: true,
@@ -64,11 +65,12 @@ export default function RootLayout({ children }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Nova AI',
+    name: 'GrowMind AI',
     url: process.env.NEXT_PUBLIC_BASE_URL,
-    logo: `${process.env.NEXT_PUBLIC_BASE_URL}/favicon.ico`,
+    logo: 'https://customer-assets.emergentagent.com/job_ai-gigs-marketplace/artifacts/h8rkypuf_image.png',
     description:
-      'Nova AI builds Virtual AI Assistants, chatbots, and automation solutions.',
+      'GrowMind AI builds Virtual AI Assistants, chatbots and automations that grow your business.',
+    email: 'tomarpuneet79@gmail.com',
     sameAs: []
   }
 

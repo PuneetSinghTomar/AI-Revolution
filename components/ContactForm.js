@@ -80,7 +80,7 @@ export default function ContactForm() {
       <Button
         type="submit"
         disabled={loading}
-        className="bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0 h-11 px-6"
+        className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 h-11 px-6"
       >
         {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
         {loading ? 'Sending...' : 'Send message'}

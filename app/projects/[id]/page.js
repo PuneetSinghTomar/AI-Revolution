@@ -37,7 +37,7 @@ export default async function ProjectDetail({ params }) {
     image: project.image,
     url: `${process.env.NEXT_PUBLIC_BASE_URL}/projects/${project.id}`,
     keywords: (project.tech || []).join(', '),
-    creator: { '@type': 'Organization', name: 'Nova AI' }
+    creator: { '@type': 'Organization', name: 'GrowMind AI' }
   }
 
   return (
@@ -45,12 +45,12 @@ export default async function ProjectDetail({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link href="/projects" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-sky-400">
+        <Link href="/projects" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-emerald-400">
           <ArrowLeft className="w-4 h-4" /> Back to projects
         </Link>
 
         <Reveal className="mt-6">
-          <div className="inline-block px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-medium mb-4">
+          <div className="inline-block px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">
             {project.category}
           </div>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight">{project.title}</h1>
@@ -79,7 +79,7 @@ export default async function ProjectDetail({ params }) {
             </div>
             {project.liveUrl && (
               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="block">
-                <Button className="w-full bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0">
+                <Button className="w-full bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0">
                   Visit live project <ExternalLink className="ml-2 w-4 h-4" />
                 </Button>
               </a>
@@ -98,11 +98,11 @@ export default async function ProjectDetail({ params }) {
             <div className="grid md:grid-cols-3 gap-6">
               {related.map(p => (
                 <Link key={p.id} href={`/projects/${p.id}`} className="group">
-                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-900/50 hover:border-sky-500/40 transition">
+                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-900/50 hover:border-emerald-500/40 transition">
                     <img src={p.image} alt={p.title} className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500" />
                     <div className="p-4">
-                      <div className="text-xs text-sky-400">{p.category}</div>
-                      <div className="mt-1 font-semibold text-white group-hover:text-sky-400">{p.title}</div>
+                      <div className="text-xs text-emerald-400">{p.category}</div>
+                      <div className="mt-1 font-semibold text-white group-hover:text-emerald-400">{p.title}</div>
                     </div>
                   </div>
                 </Link>

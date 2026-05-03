@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button'
 import { ArrowRight, Target, Users, Sparkles, Rocket } from 'lucide-react'
 
 export const metadata = {
-  title: 'About Nova AI',
-  description: 'Learn about Nova AI — a team building production-grade Virtual AI Assistants, chatbots and automations for modern businesses.',
+  title: 'About GrowMind AI',
+  description: 'Learn about GrowMind AI — a team building production-grade Virtual AI Assistants, chatbots and automations for modern businesses.',
   alternates: { canonical: '/about' }
 }
 
@@ -13,12 +13,12 @@ export default function AboutPage() {
   return (
     <div className="pt-32 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <Reveal>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-medium mb-4">About us</div>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">About us</div>
         <h1 className="text-5xl md:text-6xl font-bold tracking-tight max-w-4xl">
           We build <span className="text-gradient">Virtual AI Assistants</span> that teams love.
         </h1>
         <p className="mt-6 text-lg text-slate-400 max-w-2xl">
-          Nova AI is a small, senior team of AI engineers, ML researchers and product designers.
+          GrowMind AI is a small, senior team of AI engineers, ML researchers and product designers.
           We turn the latest foundation models into reliable, delightful products.
         </p>
       </Reveal>
@@ -34,7 +34,7 @@ export default function AboutPage() {
         <div>
           <h2 className="text-3xl font-bold">Our story</h2>
           <p className="mt-4 text-slate-400">
-            Nova AI was born out of a simple frustration: most &quot;AI solutions&quot; were demos
+            GrowMind AI was born out of a simple frustration: most &quot;AI solutions&quot; were demos
             dressed as products. We wanted to ship systems that survived real-world traffic,
             messy data and demanding users.
           </p>
@@ -70,8 +70,8 @@ export default function AboutPage() {
         ].map((v, i) => {
           const Icon = v.icon
           return (
-            <div key={i} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-sky-500/40 transition">
-              <Icon className="w-6 h-6 text-sky-400" />
+            <div key={i} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 hover:border-emerald-500/40 transition">
+              <Icon className="w-6 h-6 text-emerald-400" />
               <h3 className="mt-4 text-lg font-semibold text-white">{v.t}</h3>
               <p className="mt-2 text-sm text-slate-400" dangerouslySetInnerHTML={{ __html: v.d }} />
             </div>
@@ -80,11 +80,11 @@ export default function AboutPage() {
       </Reveal>
 
       <Reveal className="mt-24">
-        <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-sky-500/10 via-slate-900 to-violet-500/10 p-10 md:p-14 text-center">
+        <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-sky-600/10 p-10 md:p-14 text-center">
           <h3 className="text-3xl font-bold">Let&apos;s build something intelligent.</h3>
           <p className="mt-3 text-slate-400 max-w-xl mx-auto">Have an idea for a Virtual AI Assistant? We&apos;d love to scope it with you.</p>
           <Link href="/contact" className="inline-block mt-6">
-            <Button size="lg" className="bg-gradient-to-r from-sky-500 to-violet-500 text-white border-0 h-12 px-6">
+            <Button size="lg" className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 h-12 px-6">
               Talk to us <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
           </Link>
