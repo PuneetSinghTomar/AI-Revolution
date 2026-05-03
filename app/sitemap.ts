@@ -1,8 +1,8 @@
-import { getProjects } from '@/lib/db'
+import { getProjects, getBlogPosts } from '@/lib/db'
 
 export default async function sitemap() {
   const base = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-  const staticPages = ['', '/about', '/services', '/projects', '/contact'].map(p => ({
+  const staticPages = ['', '/about', '/services', '/projects', '/blog', '/contact'].map(p => ({
     url: `${base}${p}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
@@ -20,5 +20,16 @@ export default async function sitemap() {
     }))
   } catch (e) { /* ignore */ }
 
-  return [...staticPages, ...projectPages]
+  let blogPages = []
+  try {
+    const posts = await getBlogPosts()
+    blogPages = posts.map(p => ({
+      url: `${base}/blog/${p.slug}`,
+      lastModified: p.updatedAt || new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7
+    }))
+  } catch (e) { /* ignore */ }
+
+  return [...staticPages, ...projectPages, ...blogPages]
 }

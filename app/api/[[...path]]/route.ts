@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import { NextResponse } from 'next/server'
-import { connectToMongo, seedIfEmpty } from '@/lib/db'
+import { connectToMongo, seedIfEmpty, seedBlogIfEmpty, slugify } from '@/lib/db'
 import { putObject, getObject, mimeFromExt } from '@/lib/storage'
 
 function cors(res) {
@@ -37,6 +37,7 @@ async function handleRoute(request, { params }) {
   try {
     const db = await connectToMongo()
     await seedIfEmpty()
+    await seedBlogIfEmpty()
 
     // Health
     if ((route === '/' || route === '/root') && method === 'GET') {
@@ -208,6 +209,106 @@ async function handleRoute(request, { params }) {
           'Access-Control-Allow-Origin': '*'
         }
       })
+    }
+
+    // ------ BLOG (public list) ------
+    if (route === '/blog/posts' && method === 'GET') {
+      const docs = await db.collection('blog_posts')
+        .find({ published: true })
+        .sort({ createdAt: -1 })
+        .limit(200)
+        .toArray()
+      return cors(NextResponse.json(docs.map(clean)))
+    }
+
+    // ------ BLOG (admin list incl. drafts) ------
+    if (route === '/admin/blog/posts' && method === 'GET') {
+      const unauth = requireAdmin(request)
+      if (unauth) return cors(unauth)
+      const docs = await db.collection('blog_posts')
+        .find({})
+        .sort({ createdAt: -1 })
+        .limit(500)
+        .toArray()
+      return cors(NextResponse.json(docs.map(clean)))
+    }
+
+    // ------ BLOG (public single by slug) ------
+    const blogSlugMatch = route.match(/^\/blog\/posts\/([^/]+)$/)
+    if (blogSlugMatch && method === 'GET') {
+      const slug = blogSlugMatch[1]
+      const doc = await db.collection('blog_posts').findOne({ slug, published: true })
+      if (!doc) return cors(NextResponse.json({ error: 'Not found' }, { status: 404 }))
+      return cors(NextResponse.json(clean(doc)))
+    }
+
+    // ------ BLOG (admin create) ------
+    if (route === '/blog/posts' && method === 'POST') {
+      const unauth = requireAdmin(request)
+      if (unauth) return cors(unauth)
+      const body = await request.json()
+      if (!body.title || !body.content) {
+        return cors(NextResponse.json({ error: 'title and content required' }, { status: 400 }))
+      }
+      const baseSlug = body.slug ? slugify(body.slug) : slugify(body.title)
+      // ensure uniqueness
+      let slug = baseSlug
+      let i = 1
+      while (await db.collection('blog_posts').findOne({ slug })) {
+        slug = `${baseSlug}-${i++}`
+      }
+      const now = new Date()
+      const doc = {
+        id: uuidv4(),
+        title: body.title,
+        slug,
+        excerpt: body.excerpt || '',
+        coverImage: body.coverImage || '',
+        tags: Array.isArray(body.tags) ? body.tags : [],
+        author: body.author || 'GrowMind AI',
+        content: body.content,
+        published: body.published !== false,
+        createdAt: now,
+        updatedAt: now
+      }
+      await db.collection('blog_posts').insertOne(doc)
+      return cors(NextResponse.json(clean(doc)))
+    }
+
+    // ------ BLOG (admin update / delete by id) ------
+    const blogIdMatch = route.match(/^\/blog\/posts\/id\/([^/]+)$/)
+    if (blogIdMatch) {
+      const id = blogIdMatch[1]
+      if (method === 'PUT') {
+        const unauth = requireAdmin(request)
+        if (unauth) return cors(unauth)
+        const body = await request.json()
+        const update = {
+          ...(body.title !== undefined ? { title: body.title } : {}),
+          ...(body.excerpt !== undefined ? { excerpt: body.excerpt } : {}),
+          ...(body.coverImage !== undefined ? { coverImage: body.coverImage } : {}),
+          ...(body.tags !== undefined ? { tags: Array.isArray(body.tags) ? body.tags : [] } : {}),
+          ...(body.author !== undefined ? { author: body.author } : {}),
+          ...(body.content !== undefined ? { content: body.content } : {}),
+          ...(body.published !== undefined ? { published: !!body.published } : {}),
+          ...(body.slug !== undefined ? { slug: slugify(body.slug) } : {}),
+          updatedAt: new Date()
+        }
+        const result = await db.collection('blog_posts').findOneAndUpdate(
+          { id },
+          { $set: update },
+          { returnDocument: 'after' }
+        )
+        const value = result?.value || result
+        if (!value) return cors(NextResponse.json({ error: 'Not found' }, { status: 404 }))
+        return cors(NextResponse.json(clean(value)))
+      }
+      if (method === 'DELETE') {
+        const unauth = requireAdmin(request)
+        if (unauth) return cors(unauth)
+        const r = await db.collection('blog_posts').deleteOne({ id })
+        return cors(NextResponse.json({ deleted: r.deletedCount }))
+      }
     }
 
     return cors(NextResponse.json({ error: `Route ${route} not found` }, { status: 404 }))

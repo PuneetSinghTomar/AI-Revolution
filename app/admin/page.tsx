@@ -25,6 +25,18 @@ function emptyForm() {
   }
 }
 
+function emptyBlogForm() {
+  return {
+    title: '',
+    excerpt: '',
+    coverImage: '',
+    tags: '',
+    author: 'GrowMind AI',
+    content: '',
+    published: true
+  }
+}
+
 export default function AdminPage() {
   const [token, setToken] = useState(null)
   const [password, setPassword] = useState('')
@@ -34,8 +46,12 @@ export default function AdminPage() {
   const [messages, setMessages] = useState([])
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm())
+  const [posts, setPosts] = useState([])
+  const [editingPost, setEditingPost] = useState(null)
+  const [postForm, setPostForm] = useState(emptyBlogForm())
   const mainFileRef = useRef(null)
   const galleryFileRef = useRef(null)
+  const blogCoverRef = useRef(null)
 
   useEffect(() => {
     const t = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null
@@ -46,6 +62,7 @@ export default function AdminPage() {
     if (token) {
       loadProjects()
       loadMessages()
+      loadPosts()
     }
   }, [token])
 
@@ -111,6 +128,89 @@ export default function AdminPage() {
       const data = await res.json()
       setMessages(data || [])
     } catch (e) { /* ignore */ }
+  }
+
+  async function loadPosts() {
+    try {
+      const res = await authed('/api/admin/blog/posts')
+      const data = await res.json()
+      setPosts(data || [])
+    } catch (e) { /* ignore */ }
+  }
+
+  async function uploadBlogCover(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    try {
+      const result = await uploadFile(file)
+      setPostForm(f => ({ ...f, coverImage: result.url }))
+      toast.success('Cover image uploaded')
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setUploading(false)
+      if (blogCoverRef.current) blogCoverRef.current.value = ''
+    }
+  }
+
+  function startEditPost(p) {
+    setEditingPost(p.id)
+    setPostForm({
+      title: p.title || '',
+      excerpt: p.excerpt || '',
+      coverImage: p.coverImage || '',
+      tags: (p.tags || []).join(', '),
+      author: p.author || 'GrowMind AI',
+      content: p.content || '',
+      published: p.published !== false
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function cancelEditPost() {
+    setEditingPost(null)
+    setPostForm(emptyBlogForm())
+  }
+
+  async function savePost(e) {
+    e.preventDefault()
+    if (!postForm.title || !postForm.content) {
+      toast.error('Title and content are required')
+      return
+    }
+    setLoading(true)
+    const body = {
+      ...postForm,
+      tags: postForm.tags.split(',').map(t => t.trim()).filter(Boolean)
+    }
+    try {
+      const url = editingPost ? `/api/blog/posts/id/${editingPost}` : '/api/blog/posts'
+      const method = editingPost ? 'PUT' : 'POST'
+      const res = await authedJson(url, { method, body: JSON.stringify(body) })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed')
+      toast.success(editingPost ? 'Post updated' : 'Post published')
+      setPostForm(emptyBlogForm())
+      setEditingPost(null)
+      loadPosts()
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function deletePost(id) {
+    if (!confirm('Delete this post?')) return
+    try {
+      const res = await authed(`/api/blog/posts/id/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error('Failed')
+      toast.success('Deleted')
+      loadPosts()
+    } catch (e) {
+      toast.error(e.message)
+    }
   }
 
   async function uploadFile(file) {
@@ -272,6 +372,7 @@ export default function AdminPage() {
       <Tabs defaultValue="projects" className="w-full">
         <TabsList className="bg-slate-900 border border-slate-800">
           <TabsTrigger value="projects">Projects ({projects.length})</TabsTrigger>
+          <TabsTrigger value="blog">Blog ({posts.length})</TabsTrigger>
           <TabsTrigger value="messages">Messages ({messages.length})</TabsTrigger>
         </TabsList>
 
@@ -394,6 +495,109 @@ export default function AdminPage() {
                           <Pencil className="w-3 h-3 mr-1" /> Edit
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => deleteProject(p.id)} className="h-7 border-red-900 bg-red-950/40 text-red-300 hover:bg-red-950">
+                          <Trash2 className="w-3 h-3 mr-1" /> Delete
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="blog" className="mt-6">
+          <div className="grid lg:grid-cols-2 gap-8">
+            <form onSubmit={savePost} className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 space-y-4 h-fit">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                {editingPost ? <><Pencil className="w-4 h-4" /> Edit post</> : <><Plus className="w-4 h-4" /> New blog post</>}
+              </h2>
+              <Input placeholder="Title" value={postForm.title} onChange={e => setPostForm({ ...postForm, title: e.target.value })} className="bg-slate-950 border-slate-700" />
+              <Textarea placeholder="Excerpt (1-2 sentences shown on blog list)" rows={2} value={postForm.excerpt} onChange={e => setPostForm({ ...postForm, excerpt: e.target.value })} className="bg-slate-950 border-slate-700" />
+              <Input placeholder="Author (defaults to GrowMind AI)" value={postForm.author} onChange={e => setPostForm({ ...postForm, author: e.target.value })} className="bg-slate-950 border-slate-700" />
+              <Input placeholder="Tags (comma separated, e.g. ai, growth)" value={postForm.tags} onChange={e => setPostForm({ ...postForm, tags: e.target.value })} className="bg-slate-950 border-slate-700" />
+              <div className="space-y-2">
+                <label className="text-sm text-slate-300 font-medium">Cover image</label>
+                <Input
+                  placeholder="Paste image URL  OR  use upload below"
+                  value={postForm.coverImage}
+                  onChange={e => setPostForm({ ...postForm, coverImage: e.target.value })}
+                  className="bg-slate-950 border-slate-700"
+                />
+                <div className="flex items-center gap-3">
+                  <input ref={blogCoverRef} type="file" accept="image/*" onChange={uploadBlogCover} className="hidden" />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => blogCoverRef.current?.click()}
+                    disabled={uploading}
+                    className="border-slate-700 bg-slate-900/40 hover:bg-slate-800 text-slate-200"
+                  >
+                    {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
+                    Upload cover
+                  </Button>
+                  {postForm.coverImage && (
+                    <img src={postForm.coverImage} alt="preview" className="w-12 h-12 rounded object-cover border border-slate-700" />
+                  )}
+                </div>
+              </div>
+              <div>
+                <label className="text-sm text-slate-300 font-medium">Content (Markdown supported)</label>
+                <Textarea
+                  placeholder={'## Section heading\n\nWrite your post in **Markdown**.\n\n- bullet 1\n- bullet 2\n\n> Quote block.\n\n[Links](https://example.com) work too.'}
+                  rows={14}
+                  value={postForm.content}
+                  onChange={e => setPostForm({ ...postForm, content: e.target.value })}
+                  className="mt-1 bg-slate-950 border-slate-700 font-mono text-sm"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-sm text-slate-300">
+                <input type="checkbox" checked={postForm.published} onChange={e => setPostForm({ ...postForm, published: e.target.checked })} />
+                Published (visible to public)
+              </label>
+              <div className="flex gap-2">
+                <Button type="submit" disabled={loading || uploading} className="bg-gradient-to-r from-emerald-500 to-sky-600 text-white border-0 flex-1">
+                  {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                  {editingPost ? 'Update post' : 'Publish post'}
+                </Button>
+                {editingPost && (
+                  <Button type="button" variant="outline" onClick={cancelEditPost} className="border-slate-700">Cancel</Button>
+                )}
+              </div>
+            </form>
+
+            <div className="space-y-3">
+              {posts.length === 0 && (
+                <div className="text-center py-16 text-slate-500">No posts yet. Write your first one!</div>
+              )}
+              {posts.map(p => (
+                <Card key={p.id} className="p-4 bg-slate-900/50 border-slate-800">
+                  <div className="flex gap-4">
+                    {p.coverImage ? (
+                      <img src={p.coverImage} alt={p.title} className="w-24 h-24 rounded-lg object-cover shrink-0" />
+                    ) : (
+                      <div className="w-24 h-24 rounded-lg bg-slate-800 shrink-0 flex items-center justify-center text-slate-600 text-xs">No cover</div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-semibold text-white truncate">{p.title}</h3>
+                        {p.published ? (
+                          <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-900/40 text-emerald-300 shrink-0">Live</span>
+                        ) : (
+                          <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">Draft</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1 line-clamp-2">{p.excerpt}</p>
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {(p.tags || []).slice(0, 3).map(t => (
+                          <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/40 text-emerald-300">#{t}</span>
+                        ))}
+                      </div>
+                      <div className="flex gap-2 mt-3">
+                        <Button size="sm" variant="outline" onClick={() => startEditPost(p)} className="h-7 border-slate-700 bg-slate-900/40 hover:bg-slate-800">
+                          <Pencil className="w-3 h-3 mr-1" /> Edit
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => deletePost(p.id)} className="h-7 border-red-900 bg-red-950/40 text-red-300 hover:bg-red-950">
                           <Trash2 className="w-3 h-3 mr-1" /> Delete
                         </Button>
                       </div>
