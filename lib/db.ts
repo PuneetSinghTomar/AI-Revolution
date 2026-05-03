@@ -114,6 +114,7 @@ export async function getProjects() {
     .collection('projects')
     .find({})
     .sort({ createdAt: -1 })
+    .limit(200)
     .toArray()
   return projects.map(({ _id, ...rest }) => rest)
 }

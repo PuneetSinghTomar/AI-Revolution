@@ -45,7 +45,7 @@ async function handleRoute(request, { params }) {
 
     // ------ PROJECTS ------
     if (route === '/projects' && method === 'GET') {
-      const docs = await db.collection('projects').find({}).sort({ createdAt: -1 }).toArray()
+      const docs = await db.collection('projects').find({}).sort({ createdAt: -1 }).limit(200).toArray()
       return cors(NextResponse.json(docs.map(clean)))
     }
 
